@@ -4,16 +4,48 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SKIP_BUILD=false
-if [ "${1:-}" = "--skip-build" ]; then
-    SKIP_BUILD=true
-elif [ -n "${1:-}" ]; then
-    echo "Usage: $0 [--skip-build]" >&2
-    exit 1
+MODE=left
+usage() {
+    echo "Usage: $0 [--left-only | --both] [--skip-build]"
+    echo "Default: build and flash the left half only."
+}
+for arg in "$@"; do
+    case "$arg" in
+        --left-only) MODE=left ;;
+        --both) MODE=both ;;
+        --skip-build) SKIP_BUILD=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; exit 1 ;;
+    esac
+done
+
+SIDES=(left)
+BUILD_ARGS=(--left-only)
+target="the left half only"
+if [ "$MODE" = both ]; then
+    SIDES+=(right)
+    BUILD_ARGS=(--both)
+    target="both halves"
 fi
 
 if [ "$SKIP_BUILD" = true ] && [ ! -f firmware/ACTIVE ]; then
     echo "--skip-build needs an active firmware version, but firmware/ACTIVE is missing." >&2
     exit 1
+fi
+
+# Check every requested image before flashing either half.
+check_active_firmware() {
+    local active side
+    active=$(cat firmware/ACTIVE)
+    for side in "${SIDES[@]}"; do
+        if [ ! -f "firmware/${active}-${side}.uf2" ]; then
+            echo "Active firmware file firmware/${active}-${side}.uf2 not found. Run again without --skip-build." >&2
+            exit 1
+        fi
+    done
+}
+if [ "$SKIP_BUILD" = true ]; then
+    check_active_firmware
 fi
 
 KEYMAP=config/adv360.keymap
@@ -34,9 +66,9 @@ expected_version() {
 }
 
 if [ "$SKIP_BUILD" = true ]; then
-    step1="Flash active firmware $(cat firmware/ACTIVE) to both halves."
+    step1="Flash active firmware $(cat firmware/ACTIVE) to $target."
 else
-    step1="Build and activate firmware, then flash both halves."
+    step1="Build and activate firmware for $target, then flash."
 fi
 cat <<EOF
 $step1
@@ -53,7 +85,8 @@ read -rsn1
 echo
 
 if [ "$SKIP_BUILD" != true ]; then
-    bin/build_and_promote.sh
+    bin/build_and_promote.sh "${BUILD_ARGS[@]}"
+    check_active_firmware
 fi
 
 cat <<'EOF'
@@ -64,13 +97,15 @@ cat <<'EOF'
 EOF
 bin/deploy.sh left
 
-cat <<'EOF'
+if [ "$MODE" = both ]; then
+    cat <<'EOF'
 
 === Right half ===
   1. Move USB to the RIGHT half.
   2. Press Mod+macro3 (or double-click the right physical reset button).
 EOF
-bin/deploy.sh right
+    bin/deploy.sh right
+fi
 
 cat <<EOF
 

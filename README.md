@@ -101,10 +101,12 @@ Updating from V2.0 based firmwares to V3.0 based firmwares can be a rather compl
 
 Local builds (`make`) produce the no-clique variant (no ZMK Studio/Clique support compiled in). The scripts in `bin/` automate building and flashing around a notion of the "active" firmware version, recorded in `firmware/ACTIVE`:
 
-* `bin/build_and_deploy.sh` — interactive one-shot: builds both halves, promotes the build, then walks through flashing left and right. With `--skip-build` it skips straight to flashing the currently active firmware. Advances automatically as the bootloader drive appears/disappears, and ends by printing the exact string Mod+V should type to verify.
-* `bin/build_and_promote.sh` — runs `make` for both halves and marks the resulting build as active.
+* `bin/build_and_deploy.sh` — builds, promotes, and flashes the left half by default (`--left-only` is explicit). Use `--both` to build and flash both halves. Add `--skip-build` to either mode to flash the active firmware; all requested images must exist before flashing begins. Advances automatically and ends with the expected Mod+V version string.
+* `bin/build_and_promote.sh` — builds both halves by default; `--left-only` runs `make left`. Marks the resulting build as active.
 * `bin/deploy.sh left|right` — flashes the active firmware to the connected half (waits for the bootloader drive, verifies it's an Adv360, confirms the flash by watching for the drive to unmount). Note it cannot detect *which* half is connected — connect the half you name.
-* `bin/promote.sh <version>` — marks an existing build in `firmware/` (e.g. `202607171640-ed3256e`) as active; use to roll back.
+* `bin/promote.sh <version> [--left-only]` — marks an existing build in `firmware/` (e.g. `202607171640-ed3256e`) as active; use to roll back. Requires both images unless `--left-only` is specified.
+
+Left-only is sufficient for ordinary keymap and typing-macro changes, including right-hand keys. Use both halves for firmware-base upgrades or configuration changes affecting both halves. `firmware/ACTIVE` identifies the selected build, not the versions installed on each half. After a left-only build, `--both --skip-build` requires a matching right image; otherwise rebuild with `--both` or promote an existing pair. Mod+V reports the left half's version.
 
 The scripts write firmware with `cat > /Volumes/ADV360PRO/NEW.UF2` because Finder and `cp` both fail against the virtual FAT bootloader volume on macOS (error -50).
 
