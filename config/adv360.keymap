@@ -63,7 +63,7 @@
         &trans  &kp HYP(Q) &kp HYP(W) &kp HYP(E) &kp HYP(R) &kp HYP(T)  &none                                           &none &kp HYP(Y) &kp HYP(U) &kp HYP(I)   &kp HYP(O)   &kp HYP(P) &kp F12
         &trans  &kp HYP(A) &kp HYP(S) &kp HYP(D) &kp HYP(F) &kp HYP(G)  &none        &trans &trans &trans &trans        &none &kp HYP(H) &kp HYP(J) &kp HYP(K)   &kp HYP(L)   &trans     &trans
         &trans  &kp HYP(Z) &kp HYP(X) &kp HYP(C) &kp HYP(V) &kp HYP(B)                      &kp HOME &kp END                  &kp HYP(N) &kp HYP(M) &kp C_BRI_DN &kp C_BRI_UP &trans     &trans
-        &trans  &trans &kp C_PP &kp C_PREV &kp C_NEXT               &trans &trans &kp PG_UP &kp PG_DN &trans &trans   &kp C_VOL_DN &kp C_VOL_UP &kp C_MUTE &trans  &trans
+        &trans  &kp HYP(GRAVE) &kp C_PP &kp C_PREV &kp C_NEXT               &trans &trans &kp PG_UP &kp PG_DN &trans &trans   &kp C_VOL_DN &kp C_VOL_UP &kp C_MUTE &trans  &trans
       >;
     };
     mod {
