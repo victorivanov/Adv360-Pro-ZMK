@@ -34,19 +34,21 @@ expected_version() {
 }
 
 if [ "$SKIP_BUILD" = true ]; then
-    step1="Skip the build and deploy the active firmware ($(cat firmware/ACTIVE))."
+    step1="Flash active firmware $(cat firmware/ACTIVE) to both halves."
 else
-    step1="Build both firmware halves (make) and promote the build as active."
+    step1="Build and activate firmware, then flash both halves."
 fi
 cat <<EOF
-This will:
-  1. $step1
-  2. Flash the left half  — you'll put it in bootloader mode when prompted.
-  3. Flash the right half — same.
-The keyboard is unusable while a half is in bootloader mode; the script
-advances on its own when the bootloader drive appears and disappears.
+$step1
+This shortcut-based update keeps both halves on throughout.
+If they fail to reconnect afterward: unplug USB, switch both off,
+wait 5 seconds, switch the left on, wait 5 seconds, then the right.
+For a settings reset or firmware migration, follow Kinesis's instructions:
+  https://kinesis-ergo.com/support/kb360pro/#manuals
+
+Flashing advances automatically; typing is unavailable during flashing.
 EOF
-printf 'Press any key to start (Ctrl-C to abort)... '
+printf 'Press any key to start (Ctrl-C to cancel)... '
 read -rsn1
 echo
 
@@ -57,23 +59,21 @@ fi
 cat <<'EOF'
 
 === Left half ===
-  1. Connect ONLY the left half via USB (right half's power switch off).
-  2. Press Mod+macro1 (or the left physical reset button) to enter bootloader mode.
+  1. Connect USB to the LEFT half.
+  2. Press Mod+macro1 (or double-click the left physical reset button).
 EOF
 bin/deploy.sh left
 
 cat <<'EOF'
 
 === Right half ===
-  1. Unplug the left half; make sure both power switches are off.
-  2. Switch the LEFT half back on (power switch only, no USB).
-  3. Connect the RIGHT half via USB.
-  4. Press Mod+macro3 (or the right physical reset button) to enter bootloader mode.
+  1. Move USB to the RIGHT half.
+  2. Press Mod+macro3 (or double-click the right physical reset button).
 EOF
 bin/deploy.sh right
 
 cat <<EOF
 
-SUCCESS. Unplug the right half and switch it on.
-Test: press Mod+V — the keyboard should type: $(expected_version)
+Done. Unplug USB for wireless use.
+In a text editor, press Mod+V. Expected: $(expected_version)
 EOF

@@ -23,7 +23,7 @@ if [ ! -f "$FILE" ]; then
 fi
 
 echo "Deploying $FILE to the $SIDE half."
-echo "NOTE: the bootloader cannot tell the halves apart — make sure the $SIDE half is the one connected."
+echo "Check: only the $SIDE half should be connected by USB."
 if [ ! -d "$VOLUME" ]; then
     echo "Waiting for the bootloader drive at $VOLUME (Ctrl-C to abort)..."
     until [ -d "$VOLUME" ]; do sleep 1; done
