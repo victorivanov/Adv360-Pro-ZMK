@@ -11,12 +11,22 @@ ZMK firmware config for the Kinesis Advantage 360 Pro. See [README.md](README.md
 - `config/west.yml` — pins the Kinesis ZMK fork (not base ZMK) that everything builds against.
 - `config/keymap.json` / `config/info.json` — metadata for the GUI keymap editor; hand edits to `adv360.keymap` are not reflected there automatically.
 - `bin/build.sh` — the actual `west build` invocations run inside the container by both `make` and CI (`.github/workflows/build.yml`).
-- `bin/build_and_deploy.sh` — interactive build + flash flow for both halves, DON'T USE unless debugging the script itself, only for user application (uses `build_and_promote.sh`, `promote.sh`, and `deploy.sh`; `firmware/ACTIVE` records the promoted version).
-- `firmware/` — build output (`.uf2` files land here).
+- `bin/build_and_promote.sh` — runs `make` (`--left-only` or `--both`) and records the result as the active version in `firmware/ACTIVE`. This is the verification step; see Building below.
+- `bin/build_and_deploy.sh` — the user's interactive flash flow (waits for a keypress and a USB bootloader). DON'T RUN IT unless debugging the script itself; tell the user the command to run instead. Uses `build_and_promote.sh`, `promote.sh`, and `deploy.sh`.
+- `firmware/` — build output (`.uf2` files land here; gitignored along with `ACTIVE`).
 
 ## Conventions
 
 - The main branch is `V3.0`, not `main`.
 - Keymap/behavior files are Devicetree (`.keymap`/`.dtsi`) — C-style includes, node syntax, `&` behavior references.
-- There are no tests; verification is that the firmware compiles (`make left` is the fastest check locally, or let CI build on push).
 - `make` works in non-interactive shells (background tasks, CI): the Makefile only passes `--interactive --tty` to `docker run` when stdin is a real TTY.
+
+## Building
+
+There are no tests; verification is that the firmware compiles. Every build is made with the intention of flashing it, so build with `bin/build_and_promote.sh`, never bare `make`: a successful build becomes the active version and the user flashes it without rebuilding.
+
+- Decide the target from the change. `--left-only` covers `adv360.keymap`, `macros.dtsi`, and anything else that only changes key behavior (right-hand keys included, since the left half holds the keymap). Use `--both` when the right half's image changes: `config/boards/`, either defconfig, `config/west.yml`, or a firmware-base upgrade.
+- Finish by telling the user to run `bin/build_and_deploy.sh --skip-build`. That command flashes both halves when the active version has a right image and the left half otherwise, so it is the right command after either build.
+- Never write `firmware/ACTIVE` by hand. Each successful build replaces it; earlier builds stay in `firmware/` and `bin/promote.sh <version>` restores one.
+- The filename and the Mod+V version string carry the commit hash of HEAD at build time. A build from an uncommitted tree is labeled with the previous commit; that is expected and the binary is still current. When also asked to commit, build first to verify, then commit, and mention the label in the summary.
+- A failed build leaves `config/version.dtsi` dirty and `ACTIVE` untouched. Restore with `git checkout config/version.dtsi` before retrying.

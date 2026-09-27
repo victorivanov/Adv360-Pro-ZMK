@@ -4,10 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SKIP_BUILD=false
-MODE=left
+MODE=auto
 usage() {
     echo "Usage: $0 [--left-only | --both] [--skip-build]"
     echo "Default: build and flash the left half only."
+    echo "With --skip-build and no side flag, flash both halves when the active"
+    echo "version has a right image and the left half otherwise."
 }
 for arg in "$@"; do
     case "$arg" in
@@ -19,6 +21,22 @@ for arg in "$@"; do
     esac
 done
 
+if [ "$SKIP_BUILD" = true ] && [ ! -f firmware/ACTIVE ]; then
+    echo "--skip-build needs an active firmware version, but firmware/ACTIVE is missing." >&2
+    exit 1
+fi
+
+# Without a side flag: a build is left-only (building both is a deliberate
+# choice), while flashing an existing build follows the images it has, since
+# a right image with the active version only exists if both were built.
+if [ "$MODE" = auto ]; then
+    if [ "$SKIP_BUILD" = true ] && [ -f "firmware/$(cat firmware/ACTIVE)-right.uf2" ]; then
+        MODE=both
+    else
+        MODE=left
+    fi
+fi
+
 SIDES=(left)
 BUILD_ARGS=(--left-only)
 target="the left half only"
@@ -26,11 +44,6 @@ if [ "$MODE" = both ]; then
     SIDES+=(right)
     BUILD_ARGS=(--both)
     target="both halves"
-fi
-
-if [ "$SKIP_BUILD" = true ] && [ ! -f firmware/ACTIVE ]; then
-    echo "--skip-build needs an active firmware version, but firmware/ACTIVE is missing." >&2
-    exit 1
 fi
 
 # Check every requested image before flashing either half.

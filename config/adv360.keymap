@@ -7,7 +7,8 @@
 #include <dt-bindings/zmk/pointing.h>
 
 // Hyper2: full four-modifier chord baked into fn-layer letters, mapped by
-// Hammerspoon. Distinct from the ctrl+shift+cmd hyper key on the base layer.
+// Hammerspoon. Distinct from the ctrl+shift+cmd hyper key on the base layer
+// (positions 34/39) and the ctrl+alt+shift Hyper3 key above it (positions 20/21).
 #define HYP(k) LC(LS(LA(LG(k))))
 
 / {
@@ -40,7 +41,7 @@
       display-name = "Base";
       bindings = <
         &kp EQUAL &kp N1    &kp N2   &kp N3   &kp N4     &kp N5 &tog 1                                                                        &mo 3              &kp N6 &kp N7   &kp N8    &kp N9   &kp N0   &kp MINUS
-        &kp TAB   &kp Q     &kp W    &kp E    &kp R      &kp T  &kp C_PP                                                                      &kp C_MUTE         &kp Y  &kp U    &kp I     &kp O    &kp P    &kp BSLH
+        &kp TAB   &kp Q     &kp W    &kp E    &kp R      &kp T  &kp LC(LA(LSHIFT))                                                            &kp RC(RA(RSHIFT)) &kp Y  &kp U    &kp I     &kp O    &kp P    &kp BSLH
         &kp CAPS  &kp A     &kp S    &kp D    &kp F      &kp G  &kp LC(LG(LSHIFT))    &kp LGUI &kp LALT  &kp RALT  &kp RGUI                   &kp RC(RG(RSHIFT)) &kp H  &kp J    &kp K     &kp L    &kp SEMI &kp SQT
         &kp LSHFT &kp Z     &kp X    &kp C    &kp V      &kp B                                 &kp DEL   &none                                                 &kp N  &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RSHFT
         &mo 2     &kp GRAVE &caps_word &kp LEFT &kp RIGHT               &bspc_del &kp ESC      &kp LCTRL  &kp RCTRL &kp ENTER &kp SPACE                                  &kp DOWN &kp UP    &kp LBKT &kp RBKT &mo 2
