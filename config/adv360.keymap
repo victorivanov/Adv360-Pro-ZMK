@@ -9,6 +9,7 @@
 // Hyper2: full four-modifier chord baked into fn-layer letters, mapped by
 // Hammerspoon. Distinct from the ctrl+shift+cmd hyper key on the base layer
 // (positions 34/39) and the ctrl+alt+shift Hyper3 key above it (positions 20/21).
+// What each hyper key is for: ../vimconfig/doc/cheatsheets/hyper-keys.md.
 #define HYP(k) LC(LS(LA(LG(k))))
 
 / {
