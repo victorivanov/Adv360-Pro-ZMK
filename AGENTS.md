@@ -21,6 +21,21 @@ ZMK firmware config for the Kinesis Advantage 360 Pro. See [README.md](README.md
 - Keymap/behavior files are Devicetree (`.keymap`/`.dtsi`) — C-style includes, node syntax, `&` behavior references.
 - `make` works in non-interactive shells (background tasks, CI): the Makefile only passes `--interactive --tty` to `docker run` when stdin is a real TTY.
 
+## HID keycode range (planned change)
+
+The keyboard runs NKRO (`CONFIG_ZMK_HID_REPORT_TYPE_NKRO=y`), whose bitmap report
+stops at HID usage 0x67 while `CONFIG_ZMK_HID_KEYBOARD_EXTENDED_REPORT=n` in
+`adv360_left_defconfig`. F13–F24 and the INTL keys therefore never leave the
+keyboard: the host sees only the modifiers. Letters, digits, arrows, punctuation
+and keypad keys are inside the range, which is why host-only chords for Hammerspoon
+currently use keypad digits (`HYP(KP_N1)`… in `adv360.keymap`).
+
+Plan: flip `CONFIG_ZMK_HID_KEYBOARD_EXTENDED_REPORT=y` when more host-only keys
+are needed, then move to F13–F24. It changes the HID descriptor, so after flashing
+the host must forget and re-pair the keyboard over Bluetooth (USB re-reads the
+descriptor on plug-in). Defconfig change ⇒ `--both` build. Decided 2026-11-04;
+not done yet.
+
 ## Building
 
 There are no tests; verification is that the firmware compiles. Every build is made with the intention of flashing it, so build with `bin/build_and_promote.sh`, never bare `make`: a successful build becomes the active version and the user flashes it without rebuilding.
