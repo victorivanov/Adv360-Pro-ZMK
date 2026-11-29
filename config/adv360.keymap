@@ -52,6 +52,38 @@
           flavor = "tap-preferred";
           bindings = <&kp>, <&kp>;
       };
+
+      // kitty_mod keys (positions 52/53): a tap-dance. A single press is
+      // ctrl+shift as before: any other key pressed while it is down resolves
+      // the dance at once, so chords don't lag; with no other key, ctrl+shift
+      // reaches the host only after the tapping term (a ctrl+shift+click made
+      // sooner arrives bare). A solo tap followed by a second press of the
+      // same key inside the term types ctrl+shift+t — kitty's tab prefix
+      // (kitty_mod+t>) — so "kitty_mod twice, then a key" is a tab key, as
+      // nvim's <leader><leader> and Tridactyl's ,, are. It is a macro tap,
+      // not a held &kp: nothing stays down after it, so the next key reaches
+      // kitty bare whether the second press is held or released first.
+      // Repeated chords never count as a double tap (a decided dance resets
+      // on release), nor does left then right.
+      km_tab: kitty_mod_tab_prefix {
+          compatible = "zmk,behavior-macro";
+          #binding-cells = <0>;
+          bindings = <&kp LC(LS(T))>;
+      };
+
+      kml: kitty_mod_left {
+          compatible = "zmk,behavior-tap-dance";
+          #binding-cells = <0>;
+          tapping-term-ms = <200>;
+          bindings = <&kp LC(LSHIFT)>, <&km_tab>;
+      };
+
+      kmr: kitty_mod_right {
+          compatible = "zmk,behavior-tap-dance";
+          #binding-cells = <0>;
+          tapping-term-ms = <200>;
+          bindings = <&kp RC(RSHIFT)>, <&km_tab>;
+      };
     };
 
   keymap {
@@ -63,7 +95,7 @@
         &kp EQUAL &kp N1    &kp N2   &kp N3   &kp N4     &kp N5 &fnt 2 HYP(KP_N0)                                                                        &mo 3              &kp N6 &kp N7   &kp N8    &kp N9   &kp N0   &kp MINUS
         &kp TAB   &kp Q     &kp W    &kp E    &kp R      &kp T  &kp LC(LA(LSHIFT))                                                            &kp RC(RA(RSHIFT)) &kp Y  &kp U    &kp I     &kp O    &kp P    &kp BSLH
         &kp CAPS  &kp A     &kp S    &kp D    &kp F      &kp G  &kp LC(LG(LSHIFT)) &kp LGUI &kp LALT  &kp RALT  &kp RGUI                   &kp RC(RG(RSHIFT)) &kp H &kp J &kp K &kp L &kp SEMI &kp SQT
-        &kp LSHFT &kp Z     &kp X    &kp C    &kp V      &kp B                                 &kp LC(LSHIFT) &kp RC(RSHIFT)                                       &kp N  &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RSHFT
+        &kp LSHFT &kp Z     &kp X    &kp C    &kp V      &kp B                                 &kml           &kmr                                                 &kp N  &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RSHFT
         &fnt 2 HYP(SPACE) &kp GRAVE &caps_word &kp LEFT &kp RIGHT       &kp BSPC  &kp ESC      &kp LCTRL  &kp RCTRL &kp ENTER &kp SPACE                                  &kp DOWN &kp UP    &kp LBKT &kp RBKT &fnt 2 HYP(SPACE)
       >;
     };
