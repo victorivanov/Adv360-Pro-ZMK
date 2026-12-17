@@ -11,8 +11,9 @@ ZMK firmware config for the Kinesis Advantage 360 Pro. See [README.md](README.md
 - `config/west.yml` — pins the Kinesis ZMK fork (not base ZMK) that everything builds against.
 - `config/keymap.json` / `config/info.json` — metadata for the GUI keymap editor; hand edits to `adv360.keymap` are not reflected there automatically.
 - `bin/build.sh` — the actual `west build` invocations run inside the container by both `make` and CI (`.github/workflows/build.yml`).
+- `mise.toml` — the local build, deploy and firmware tasks. `bin/firmware.sh` lists and selects saved builds and reports the expected Mod+V string.
 - `bin/build_and_promote.sh` — runs `make` (`--left-only` or `--both`) and records the result as the active version in `firmware/ACTIVE`. This is the verification step; see Building below.
-- `bin/build_and_deploy.sh` — the user's interactive flash flow (waits for a keypress and a USB bootloader). DON'T RUN IT unless debugging the script itself; tell the user the command to run instead. Uses `build_and_promote.sh`, `promote.sh`, and `deploy.sh`.
+- `bin/build_and_deploy.sh` — the user's interactive flash flow (waits for a keypress and a USB bootloader). DON'T RUN IT or either `mise deploy` task unless debugging the script itself; tell the user the command to run instead. Uses `build_and_promote.sh`, `promote.sh`, and `deploy.sh`.
 - `firmware/` — build output (`.uf2` files land here; gitignored along with `ACTIVE`).
 
 ## Conventions
@@ -33,15 +34,15 @@ currently use keypad digits (`HYP(KP_N1)`… in `adv360.keymap`).
 Plan: flip `CONFIG_ZMK_HID_KEYBOARD_EXTENDED_REPORT=y` when more host-only keys
 are needed, then move to F13–F24. It changes the HID descriptor, so after flashing
 the host must forget and re-pair the keyboard over Bluetooth (USB re-reads the
-descriptor on plug-in). Defconfig change ⇒ `--both` build. Decided 2026-11-04;
+descriptor on plug-in). Defconfig changes require `mise build:both`. Decided 2026-11-04;
 not done yet.
 
 ## Building
 
-There are no tests; verification is that the firmware compiles. Every build is made with the intention of flashing it, so build with `bin/build_and_promote.sh`, never bare `make`: a successful build becomes the active version and the user flashes it without rebuilding.
+Verify firmware changes by compiling with the mise tasks below. They use `bin/build_and_promote.sh` so a successful build becomes active and the user can flash it without rebuilding. Never use bare `make`.
 
-- Decide the target from the change. `--left-only` covers `adv360.keymap`, `macros.dtsi`, and anything else that only changes key behavior (right-hand keys included, since the left half holds the keymap). Use `--both` when the right half's image changes: `config/boards/`, either defconfig, `config/west.yml`, or a firmware-base upgrade.
-- Finish by telling the user to run `bin/build_and_deploy.sh --skip-build`. That command flashes both halves when the active version has a right image and the left half otherwise, so it is the right command after either build.
-- Never write `firmware/ACTIVE` by hand. Each successful build replaces it; earlier builds stay in `firmware/` and `bin/promote.sh <version>` restores one.
+- `mise build` builds the left half only. It covers `adv360.keymap`, `macros.dtsi`, and anything else that only changes key behavior (right-hand keys included, since the left half holds the keymap). Use `mise build:both` when the right half's image changes: `config/boards/`, either defconfig, `config/west.yml`, or a firmware-base upgrade.
+- After building, tell the user to run `mise deploy`. That command flashes both halves when the active version has a right image and the left half otherwise, so it is the right command after either build.
+- Never write `firmware/ACTIVE` by hand. Each successful build replaces it; earlier builds stay in `firmware/` and `mise firmware:promote <version>` restores one without flashing. Check the selection with `mise firmware:status`.
 - The filename and the Mod+V version string carry the commit hash of HEAD at build time. A build from an uncommitted tree is labeled with the previous commit; that is expected and the binary is still current. When also asked to commit, build first to verify, then commit, and mention the label in the summary.
 - A failed build leaves `config/version.dtsi` dirty and `ACTIVE` untouched. Restore with `git checkout config/version.dtsi` before retrying.

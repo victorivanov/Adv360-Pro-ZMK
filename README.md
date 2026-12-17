@@ -60,7 +60,7 @@ sudo apt-get install docker make
 
 ### Building the firmware
 
-1. Execute `make` to build firmware for both halves or `make left` to only build firmware for the left hand side.
+1. Use [the mise tasks](#scripted-build-and-deploy) to build and activate firmware for deployment. For standalone builds without activation, use `make` for both halves or `make left` for the left half.
 2. Check the `firmware` directory for the latest firmware build. The first part of the filename is the timestamp when the firmware was built.
 
 ### Cleanup
@@ -99,14 +99,30 @@ Updating from V2.0 based firmwares to V3.0 based firmwares can be a rather compl
 
 ## Scripted build and deploy
 
-Local builds (`make`) produce the no-clique variant (no ZMK Studio/Clique support compiled in). The scripts in `bin/` automate building and flashing around a notion of the "active" firmware version, recorded in `firmware/ACTIVE`:
+For a keymap or macro change, run `mise build` and then `mise deploy`. If the desired build is already active, just run `mise deploy`. The left half holds the keymap for both hands. Use `mise build:both` for board configuration or firmware-base changes.
 
-* `bin/build_and_deploy.sh` — builds, promotes, and flashes the left half by default (`--left-only` is explicit). Use `--both` to build and flash both halves. Add `--skip-build` to flash the active firmware instead of building; without a side flag it flashes both halves when the active version has a right image and the left half otherwise, and `--left-only`/`--both` override that. All requested images must exist before flashing begins. Advances automatically and ends with the expected Mod+V version string.
-* `bin/build_and_promote.sh` — builds both halves by default; `--left-only` runs `make left`. Marks the resulting build as active.
-* `bin/deploy.sh left|right` — flashes the active firmware to the connected half (waits for the bootloader drive, verifies it's an Adv360, confirms the flash by watching for the drive to unmount). Note it cannot detect *which* half is connected — connect the half you name.
-* `bin/promote.sh <version> [--left-only]` — marks an existing build in `firmware/` (e.g. `202607171640-ed3256e`) as active; use to roll back. Requires both images unless `--left-only` is specified.
+Run [mise](https://mise.jdx.dev/) in the repository. Local builds omit ZMK Studio/Clique. Only the deploy tasks flash hardware. They prompt before starting and guide you through connecting each half by USB on macOS.
 
-Left-only is sufficient for ordinary keymap and typing-macro changes, including right-hand keys. Use both halves for firmware-base upgrades or configuration changes affecting both halves. `firmware/ACTIVE` identifies the selected build, not the versions installed on each half. After a left-only build, `--both --skip-build` requires a matching right image; otherwise rebuild with `--both` or promote an existing pair. Mod+V reports the left half's version.
+| Command | Action |
+| --- | --- |
+| `mise build` | Build the left half and make it active. |
+| `mise build:both` | Build both halves and make the pair active. |
+| `mise deploy` | Flash the active left image, then the right image if the same version has one. |
+| `mise deploy:both` | Require both active images before flashing either half. |
+| `mise deploy --build` | Build, activate and flash the left half only. |
+| `mise deploy:both --build` | Build, activate and flash both halves. |
+| `mise firmware:list` | List saved builds newest first. An asterisk marks the active version. |
+| `mise firmware:status` | Show the active version, available halves and expected Mod+V output. |
+| `mise firmware:promote <version>` | Activate a version from the list, whether left-only or paired. |
+| `mise firmware:rollback` | Pick another saved build with [fzf](https://github.com/junegunn/fzf) and make it active. Esc cancels. |
+
+`firmware/ACTIVE` records the local selection. Promotion and rollback leave the keyboard untouched until you run `mise deploy`. Press Mod+V to check the version running on the left half. The expected string assumes the build came from the current branch. The list shows the subject of HEAD at build time. The image also includes any uncommitted changes present during the build.
+
+### Underlying scripts
+
+The tasks call `bin/build_and_promote.sh` with an explicit side choice (the script alone defaults to both) and `bin/build_and_deploy.sh` with `--skip-build` unless you pass `--build`. The deployment script also accepts `--left-only` and `--both`. `bin/firmware.sh` uses `bin/promote.sh <version> [--left-only]` to select builds.
+
+For manual recovery, `bin/deploy.sh left|right` flashes a single active image. It verifies the bootloader drive but cannot tell which half is connected. Connect only the half you name.
 
 The scripts write firmware with `cat > /Volumes/ADV360PRO/NEW.UF2` because Finder and `cp` both fail against the virtual FAT bootloader volume on macOS (error -50).
 

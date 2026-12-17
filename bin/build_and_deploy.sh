@@ -69,15 +69,6 @@ if ! grep -q '&macro_ver' "$KEYMAP"; then
     echo "WARNING: no &macro_ver binding in $KEYMAP — the Mod+V version test won't work." >&2
 fi
 
-# Reconstructs the Mod+V string baked in by bin/get_version_local.sh from the
-# active version record (TIMESTAMP-COMMIT), so it is also correct with
-# --skip-build. Assumes the build was made from the current branch.
-expected_version() {
-    local active
-    active=$(cat firmware/ACTIVE)
-    echo "${active:0:8}-$(git rev-parse --abbrev-ref HEAD | cut -c1-4)-${active#*-}-."
-}
-
 if [ "$SKIP_BUILD" = true ]; then
     step1="Flash active firmware $(cat firmware/ACTIVE) to $target."
 else
@@ -123,5 +114,5 @@ fi
 cat <<EOF
 
 Done. Unplug USB for wireless use.
-In a text editor, press Mod+V. Expected: $(expected_version)
+In a text editor, press Mod+V. Expected: $(bin/firmware.sh version)
 EOF

@@ -1,0 +1,49 @@
+[tasks.build]
+description = "Build and activate the left half for keymap or macro changes"
+run = "bin/build_and_promote.sh --left-only"
+
+[tasks."build:both"]
+description = "Build and activate both halves"
+run = "bin/build_and_promote.sh --both"
+
+[tasks.deploy]
+description = "Flash the active build (left or both halves)"
+usage = 'flag "--build" help="Build and activate the left half first, then flash only that half"'
+quiet = true
+raw = true
+run = '''
+if [ "${usage_build:-false}" = true ]; then
+    exec bin/build_and_deploy.sh --left-only
+fi
+exec bin/build_and_deploy.sh --skip-build
+'''
+
+[tasks."deploy:both"]
+description = "Flash both halves, requiring a matched pair"
+usage = 'flag "--build" help="Build and activate both halves before flashing"'
+quiet = true
+raw = true
+run = '''
+if [ "${usage_build:-false}" = true ]; then
+    exec bin/build_and_deploy.sh --both
+fi
+exec bin/build_and_deploy.sh --skip-build --both
+'''
+
+[tasks."firmware:list"]
+description = "List saved builds, newest first, with * marking the active version"
+run = "bin/firmware.sh list"
+
+[tasks."firmware:status"]
+description = "Show the active firmware, available halves and expected Mod+V output"
+run = "bin/firmware.sh status"
+
+[tasks."firmware:promote"]
+description = "Activate a saved build without flashing"
+usage = 'arg "<version>" help="Version from mise firmware:list"'
+run = 'bin/firmware.sh promote "$usage_version"'
+
+[tasks."firmware:rollback"]
+description = "Pick another saved build with fzf and activate it without flashing"
+raw = true
+run = "bin/firmware.sh rollback"
