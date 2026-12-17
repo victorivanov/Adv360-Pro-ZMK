@@ -63,6 +63,24 @@
           bindings = <&caps_word>, <&kp CAPS>;
       };
 
+      // Thumb ctrls (67/68) keep their sides for both-ctrl window focus.
+      // Tap then hold the same key to hold Wispr Flow's push-to-talk
+      // shortcut (ctrl+Home) from the second press until release. Another
+      // keyboard key resolves ctrl immediately. A mouse click cannot.
+      ctrl_l: ctrl_left {
+          compatible = "zmk,behavior-tap-dance";
+          #binding-cells = <0>;
+          tapping-term-ms = <200>;
+          bindings = <&kp LCTRL>, <&kp LC(HOME)>;
+      };
+
+      ctrl_r: ctrl_right {
+          compatible = "zmk,behavior-tap-dance";
+          #binding-cells = <0>;
+          tapping-term-ms = <200>;
+          bindings = <&kp RCTRL>, <&kp LC(HOME)>;
+      };
+
       // kitty_mod keys (positions 52/53): a tap-dance. A single press is
       // ctrl+shift as before: any other key pressed while it is down resolves
       // the dance at once, so chords don't lag; with no other key, ctrl+shift
@@ -106,7 +124,7 @@
         &kp TAB   &kp Q     &kp W    &kp E    &kp R      &kp T  &kp LC(LA(LSHIFT))                                                            &kp RC(RA(RSHIFT)) &kp Y  &kp U    &kp I     &kp O    &kp P    &kp BSLH
         &none     &kp A     &kp S    &kp D    &kp F      &kp G  &kp LC(LG(LSHIFT)) &kp LGUI &kp LALT  &kp RALT  &kp RGUI                   &kp RC(RG(RSHIFT)) &kp H &kp J &kp K &kp L &kp SEMI &kp SQT
         &kp LSHFT &kp Z     &kp X    &kp C    &kp V      &kp B                                 &kml           &kmr                                                 &kp N  &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RSHFT
-        &fnt 2 HYP(SPACE) &kp GRAVE &caps_both &kp LEFT &kp RIGHT       &kp BSPC  &kp ESC      &kp LCTRL  &kp RCTRL &kp ENTER &kp SPACE                                  &kp DOWN &kp UP    &kp LBKT &kp RBKT &fnt 2 HYP(SPACE)
+        &fnt 2 HYP(SPACE) &kp GRAVE &caps_both &kp LEFT &kp RIGHT       &kp BSPC  &kp ESC      &ctrl_l    &ctrl_r   &kp ENTER &kp SPACE                                  &kp DOWN &kp UP    &kp LBKT &kp RBKT &fnt 2 HYP(SPACE)
       >;
     };
     keypad {
