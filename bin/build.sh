@@ -3,7 +3,7 @@
 set -eu
 
 PWD=$(pwd)
-TIMESTAMP="${TIMESTAMP:-$(date -u +"%Y%m%d%H%M")}"
+TIMESTAMP="${TIMESTAMP:-$(date -u +"%Y%m%d%H%M%S")}"
 COMMIT="${COMMIT:-$(echo xxxxxx)}"
 
 # West Build (left)

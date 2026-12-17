@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 VERSION="${1:-}"
 if [ -z "$VERSION" ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 <version> [--left-only]  (e.g. 202607171640-ed3256e)" >&2
+    echo "Usage: $0 <version> [--left-only]  (e.g. 20260717164032-ed3256e)" >&2
     exit 1
 fi
 

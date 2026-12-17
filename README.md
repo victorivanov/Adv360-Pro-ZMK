@@ -128,7 +128,9 @@ The scripts write firmware with `cat > /Volumes/ADV360PRO/NEW.UF2` because Finde
 
 ## Versioning
 
-Starting on 11/15/2023 the Advantage 360 Pro will now automatically record the compilation date, branch and Git commit hash in a macro that can be accessed with Mod+V. This will type out the following string: YYYYMMDD-XXXX-YYYYYY, where XXXX is the first 4 characters of the Git branch and YYYYYY is the Git commit hash. In addition to this the builds compiled by GitHub actions are now timestamped and also record the commit hash in the filename. 
+Local builds and both GitHub Actions jobs name images `YYYYMMDDHHMMSS-<commit>-<side>.uf2` using UTC. The seconds distinguish builds of the same commit started in different seconds of the same minute. The firmware tasks also accept older 12-digit timestamps, so existing images and `firmware/ACTIVE` need no migration.
+
+Mod+V still reports the date, the first four characters of the branch, the short commit hash and the build variant. It does not distinguish builds of the same commit and variant on the same branch and day.
 
 ## N-Key Rollover
 

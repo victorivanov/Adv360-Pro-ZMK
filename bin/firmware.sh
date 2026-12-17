@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version_pattern='^[0-9]{12}-[[:xdigit:]]+$'
+# The final two digits are optional for builds saved before we included seconds.
+version_pattern='^[0-9]{12}([0-9]{2})?-[[:xdigit:]]+$'
 active=""
 if [ -f firmware/ACTIVE ]; then
     active=$(cat firmware/ACTIVE)

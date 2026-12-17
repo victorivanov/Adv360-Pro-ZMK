@@ -16,7 +16,7 @@ esac
 
 # Pass TIMESTAMP/COMMIT explicitly so the produced filenames are known in
 # advance instead of guessed from the newest files in firmware/.
-TIMESTAMP=$(date -u +"%Y%m%d%H%M")
+TIMESTAMP=$(date -u +"%Y%m%d%H%M%S")
 COMMIT=$(git rev-parse --short HEAD)
 
 make "$BUILD_TARGET" TIMESTAMP="$TIMESTAMP" COMMIT="$COMMIT"

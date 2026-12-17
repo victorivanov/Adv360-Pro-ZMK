@@ -1,5 +1,5 @@
 DOCKER := $(shell { command -v podman || command -v docker; })
-TIMESTAMP := $(shell date -u +"%Y%m%d%H%M")
+TIMESTAMP := $(shell date -u +"%Y%m%d%H%M%S")
 COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null)
 # docker run --tty fails in non-interactive shells (CI, agents, cron);
 # only request one when stdin actually is a TTY.
